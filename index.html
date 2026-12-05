@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="시약검색">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#18212a" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>BMSL 시약 검색</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+[hidden]{display:none!important}
+/* Layout: sticky search bar over a single column of compound cards; each card = bottles table + properties table. Amber-glass accent on cool lab greys. */
+:root{
+  --bg:#f3f5f6; --surface:#ffffff; --fg:#17212b; --muted:#5d6b78; --line:#d9dfe4;
+  --accent:#a8550b; --accent-soft:#fbeedd; --chip:#e8edf1; --warn:#9a2d1f; --warn-soft:#fbe7e3;
+  --sans:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10161c; --surface:#18212a; --fg:#e6ebef; --muted:#9aa8b5; --line:#2b3743;
+  --accent:#f0a556; --accent-soft:#3a2a17; --chip:#24303b; --warn:#f2998a; --warn-soft:#3d211c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10161c; --surface:#18212a; --fg:#e6ebef; --muted:#9aa8b5; --line:#2b3743;
+  --accent:#f0a556; --accent-soft:#3a2a17; --chip:#24303b; --warn:#f2998a; --warn-soft:#3d211c; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+header.bar .wrap{padding-block:12px 10px;display:grid;gap:8px}
+.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h1{font-size:17px;margin:0;font-weight:700;letter-spacing:-.01em;flex:1;min-width:0}
+h1 small{font-weight:400;color:var(--muted);font-size:13px;margin-left:6px}
+.btn{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:500}
+.btn:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#q{width:100%;font:inherit;font-size:17px;padding:11px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}
+#q:focus{border-color:var(--accent);outline:none}
+.status{font-size:12.5px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:99px;background:var(--chip);color:var(--muted)}
+.tag.ex{background:var(--accent-soft);color:var(--accent);font-weight:500}
+main .wrap{padding-block:14px 40px;display:grid;gap:14px}
+.note{background:var(--accent-soft);color:var(--fg);border-radius:10px;padding:10px 12px;font-size:13.5px}
+.empty{color:var(--muted);text-align:center;padding:36px 8px}
+.grp{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px;min-width:0}
+.grp-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.grp-h h2{font-size:16.5px;margin:0;font-weight:700;min-width:0;overflow-wrap:anywhere}
+.cas{font-family:var(--mono);font-size:13.5px;color:var(--accent);font-weight:500}
+.cnt{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.tw{overflow-x:auto;min-width:0;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{font-size:11.5px;font-weight:500;color:var(--muted);text-align:left;letter-spacing:.04em;padding:4px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.loc{font-weight:700;color:var(--accent)}
+td.mono{font-family:var(--mono);font-size:13px}
+td.nw{white-space:nowrap}
+.extra{font-size:12.5px;color:var(--muted)}
+.extra summary{cursor:pointer}
+.extra ul{margin:6px 0 0;padding-left:18px}
+.props{border-top:1px dashed var(--line);padding-top:10px;display:grid;gap:8px}
+.props-h{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.props-h b{font-size:13px}
+.links{display:flex;gap:10px;flex-wrap:wrap;font-size:13px}
+.links a{color:var(--accent)}
+.ptbl th{width:34%;white-space:normal;font-size:12.5px;letter-spacing:0;border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:top}
+.ptbl td{overflow-wrap:anywhere}
+.vl{margin:0;padding-left:16px}
+.vl li+li{margin-top:2px}
+.foot a{color:var(--accent)}
+.src{font-size:10.5px;color:var(--muted);margin-left:6px;white-space:nowrap}
+.haz{color:var(--warn)}
+.foot{font-size:12px;color:var(--muted)}
+.err{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:8px 10px;font-size:13px}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--fg);padding:16px;width:min(460px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+dialog h3{margin:0 0 4px;font-size:16px}
+.map{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center;margin:12px 0}
+.map select{font:inherit;font-size:14px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);min-width:0;width:100%}
+.row-end{display:flex;justify-content:flex-end;gap:8px}
+</style>
+
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <div class="top">
+    <h1>BMSL 시약 검색<small id="fname"></small></h1>
+    <label class="btn primary" for="file">엑셀 불러오기</label>
+    <input id="file" type="file" accept=".xlsx,.xls,.xlsm,.csv" hidden>
+    <button class="btn" id="mapBtn" type="button">열 설정</button>
+  </div>
+  <input id="q" type="search" placeholder="CAS No. 또는 시약 이름 (예: 56-12-2, bromine)" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+  <div class="status" id="status"></div>
+</div></header>
+
+<main><div class="wrap" id="out"></div></main>
+
+<dialog id="dlg">
+  <h3>열 설정</h3>
+  <div class="foot">엑셀의 어느 열이 어떤 정보인지 자동으로 찾았어요. 틀린 항목만 바꿔 주세요.</div>
+  <div class="map" id="map"></div>
+  <div class="row-end"><button class="btn" type="button" id="mapReset">자동으로 되돌리기</button><button class="btn primary" type="button" id="mapOk">적용</button></div>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+(function(){
+const FIELDS=[["name","시약명"],["cas","CAS No."],["company","시약회사"],["location","위치"],["amount","용량"],["pdt","Pdt No."],["lot","Lot No."]];
+const KW={
+  cas:["cas"],
+  lot:["lot","로트"],
+  pdt:["pdt","cat.no","catno","catalog","cat#","제품번호","품번","productno"],
+  company:["회사","제조사","제조원","구입처","업체","브랜드","maker","company","manufacturer","supplier","vendor","brand"],
+  location:["위치","보관","장소","캐비닛","시약장","location","storage","place","cabinet","shelf"],
+  amount:["용량","수량","규격","함량","amount","quantity","qty","size","volume","capacity","package","unit"],
+  name:["시약명","시약이름","시약","물질명","화합물","품명","제품명","이름","명칭","compound","chemical","reagent","name","product"]
+};
+const ORDER=["cas","lot","pdt","company","location","amount","name"];
+const EXCL=["일자","날짜","date","유효","exp","입고일","구입일","번호(","순번"];
+const $=s=>document.querySelector(s);
+const norm=s=>String(s??"").toLowerCase().replace(/\s+/g,"");
+function el(tag,attrs,...kids){const e=document.createElement(tag);if(attrs)for(const k in attrs){if(k==="text")e.textContent=attrs[k];else if(k==="cls")e.className=attrs[k];else e.setAttribute(k,attrs[k]);}for(const c of kids.flat()){if(c==null)continue;e.append(c.nodeType?c:document.createTextNode(String(c)));}return e;}
+
+/* ---------- storage (IndexedDB, best effort) ---------- */
+let dbp=null;
+function idb(){if(dbp)return dbp;dbp=new Promise((res)=>{try{const r=indexedDB.open("bmsl-reagents",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);}catch(e){res(null);}});return dbp;}
+async function kvGet(k){const d=await idb();if(!d)return null;return new Promise(res=>{try{const q=d.transaction("kv").objectStore("kv").get(k);q.onsuccess=()=>res(q.result??null);q.onerror=()=>res(null);}catch(e){res(null);}});}
+async function kvSet(k,v){const d=await idb();if(!d)return;try{d.transaction("kv","readwrite").objectStore("kv").put(v,k);}catch(e){}}
+
+/* ---------- data ---------- */
+const EXAMPLE={fileName:"예시 데이터",loadedAt:null,example:true,sheets:[{name:"예시",headers:["시약명","CAS No.","제조사","보관위치","용량","Lot No."],rows:[
+ ["Ethanol (absolute)","64-17-5","Sigma-Aldrich","유기용매장 A-2","500 mL","SHBN4821"],
+ ["Ethanol","64-17-5","Daejung","유기용매장 A-2","1 L","2309145"],
+ ["Acetonitrile (HPLC)","75-05-8","Fisher","유기용매장 B-1","4 L","2219873"],
+ ["Sodium chloride","7647-14-5","Duksan","무기시약장 C-3","1 kg","K230512"],
+ ["Sodium hydroxide","1310-73-2","Junsei","염기 캐비닛 D-1","500 g","2022E1104"],
+ ["Toluene","108-88-3","Samchun","유기용매장 A-3","1 L","T0921B"]]}]};
+let dataset=EXAMPLE, overrides={}, records=[];
+
+function matchField(h){const t=norm(h);if(!t)return null;if(EXCL.some(x=>t.includes(x)))return null;for(const f of ORDER)if(KW[f].some(k=>t.includes(k)))return f;return null;}
+function autoMap(headers){const m={};headers.forEach((h,i)=>{const f=matchField(h);if(f&&m[f]==null)m[f]=i;});return m;}
+function detectHeader(aoa){let best=-1,score=1;for(let i=0;i<Math.min(25,aoa.length);i++){const s=new Set(aoa[i].map(matchField).filter(Boolean)).size;if(s>score){score=s;best=i;}}return best;}
+function sheetMap(sh){const m=autoMap(sh.headers);for(const [f] of FIELDS){const o=overrides[f];if(o==="__none")delete m[f];else if(o){const i=sh.headers.indexOf(o);if(i>=0)m[f]=i;}}return m;}
+const casRe=/\b(\d{2,7})-(\d{2})-(\d)\b/;
+function cleanCas(v){const m=String(v??"").match(casRe);return m?m[0]:"";}
+function allCas(v){return [...new Set((String(v??"").match(/\d{2,7}-\d{2}-\d/g)||[]))];}
+function buildIndex(){
+  records=[];
+  for(const sh of dataset.sheets){
+    const m=sheetMap(sh);const used=new Set(Object.values(m));
+    for(const r of sh.rows){
+      const g=f=>m[f]!=null?String(r[m[f]]??"").trim():"";
+      const rec={sheet:sh.name,name:g("name"),casRaw:g("cas"),company:g("company"),location:g("location"),amount:g("amount"),pdt:g("pdt"),lot:g("lot"),extra:[]};
+      if(!rec.name&&!rec.casRaw)continue;
+      rec.cas=cleanCas(rec.casRaw);
+      const cs=allCas(rec.casRaw);rec.casList=cs;rec.casD=(cs.length?cs:[rec.casRaw]).map(x=>String(x).replace(/\D/g,"")).join(" ");
+      rec.nameN=norm(rec.name);
+      sh.headers.forEach((h,i)=>{if(!used.has(i)){const v=String(r[i]??"").trim();if(v&&h)rec.extra.push([h,v]);}});
+      records.push(rec);
+    }
+  }
+}
+
+/* ---------- status ---------- */
+function renderStatus(){
+  const s=$("#status");s.textContent="";
+  if(dataset.example)s.append(el("span",{cls:"tag ex",text:"예시 데이터"}));
+  s.append(el("span",{text:`시약 ${records.length.toLocaleString()}병`}));
+  if(!dataset.example){s.append(el("span",{text:"·"}),el("span",{text:dataset.fileName}));if(dataset.bundled)s.append(el("span",{cls:"tag",text:"기본 탑재"}));if(dataset.loadedAt)s.append(el("span",{cls:"tag",text:new Date(dataset.loadedAt).toLocaleDateString("ko-KR")+" 불러옴"}));}
+  $("#fname").textContent="";
+}
+
+/* ---------- search ---------- */
+function search(q){
+  const raw=q.trim();if(!raw)return null;
+  const digits=raw.replace(/[\s-]/g,"");
+  const isCas=/^\d{2,}$/.test(digits)&&/^[\d\s-]+$/.test(raw);
+  const qn=norm(raw);
+  const hits=records.filter(r=>isCas?(r.casD&&r.casD.includes(digits)):(r.nameN.includes(qn)||norm(r.casRaw).includes(qn)||norm(r.pdt).includes(qn)));
+  const exact=r=>isCas?(r.casD.split(" ").includes(digits)?0:1):(r.nameN===qn?0:r.nameN.startsWith(qn)?1:2);
+  const groups=new Map();
+  for(const r of hits){const k=r.cas||("n:"+r.nameN);if(!groups.has(k))groups.set(k,{key:k,cas:r.cas,items:[],rank:9});const g=groups.get(k);g.items.push(r);g.rank=Math.min(g.rank,exact(r));}
+  return [...groups.values()].sort((a,b)=>a.rank-b.rank||b.items.length-a.items.length);
+}
+
+function render(){
+  const out=$("#out");out.textContent="";
+  if(dataset.example)out.append(el("div",{cls:"note"},"아래는 예시 데이터예요. 위의 ",el("b",{text:"엑셀 불러오기"}),"를 눌러 Dropbox나 파일 앱에서 BMSL 시약리스트 엑셀을 고르세요. 이 폰에만 저장되고, 다음부터는 바로 검색돼요."));
+  const q=$("#q").value;const groups=search(q);
+  if(!groups){out.append(el("div",{cls:"empty"},"CAS 번호, 시약 이름, Pdt No.로 검색하세요.",el("br"),"일부만 입력해도 찾아요 (예: 99-05, aminobenzoic)."));
+    return;}
+  if(!groups.length){out.append(el("div",{cls:"empty",text:`"${q.trim()}"에 맞는 시약이 리스트에 없어요.`}));
+    const c=cleanCas(q);if(c){const g={cas:c,items:[{name:"",cas:c}]};const card=el("article",{cls:"grp"},el("div",{cls:"grp-h"},el("h2",{text:"리스트에 없는 CAS"}),el("span",{cls:"cas",text:c})));card.append(propsBlock(g,true));out.append(card);}
+    return;}
+  const shown=groups.slice(0,40);
+  const multiSheet=dataset.sheets.length>1;
+  shown.forEach((g)=>out.append(card(g,multiSheet,groups.length===1)));
+  if(groups.length>40)out.append(el("div",{cls:"foot",text:`${groups.length}개 중 40개만 보여요. 검색어를 더 구체적으로 입력하세요.`}));
+}
+
+function card(g,multiSheet,auto){
+  const name=g.items.map(i=>i.name).sort((a,b)=>a.length-b.length).find(Boolean)||"(이름 없음)";
+  const head=el("div",{cls:"grp-h"},el("h2",{text:name}),g.cas?el("span",{cls:"cas",text:g.cas}):el("span",{cls:"tag",text:"CAS 없음"}),el("span",{cls:"cnt",text:`${g.items.length}병`}));
+  const cols=[["company","시약회사"],["location","위치"],["amount","용량"],["pdt","Pdt No."],["lot","Lot No."]].filter(([f])=>f==="company"||f==="location"||f==="amount"||g.items.some(i=>i[f]));
+  const thead=el("tr",null,cols.map(c=>el("th",{text:c[1]})),g.items.some(i=>i.name!==name)?el("th",{text:"표기명"}):null,multiSheet?el("th",{text:"시트"}):null);
+  const otherCas=[...new Set(g.items.flatMap(i=>i.casList||[]))].filter(x=>x!==g.cas);
+  if(otherCas.length)head.append(el("span",{cls:"tag",text:"함께 적힌 CAS: "+otherCas.join(", ")}));
+  const showName=g.items.some(i=>i.name!==name);
+  const tcls={location:"loc",amount:"nw",pdt:"mono nw",lot:"mono nw"};
+  const body=g.items.map(i=>el("tr",null,
+    cols.map(([f])=>el("td",{cls:tcls[f]||"",text:i[f]||"–"})),
+    showName?el("td",{text:i.name}):null,multiSheet?el("td",{cls:"nw",text:i.sheet}):null));
+  const c=el("article",{cls:"grp"},head,el("div",{cls:"tw"},el("table",null,el("thead",null,thead),el("tbody",null,body))));
+  const ex=g.items.filter(i=>i.extra.length);
+  if(ex.length){c.append(el("details",{cls:"extra"},el("summary",{text:"엑셀의 다른 열 보기"}),el("ul",null,ex.map(i=>el("li",{text:[`[${i.amount||"-"} · ${i.location||"-"}]`,...i.extra.map(([h,v])=>`${h}: ${v}`)].filter(Boolean).join(" · ")})))));}
+  c.append(propsBlock(g,auto,name));
+  return c;
+}
+
+/* ---------- properties (PubChem, fetched directly) ---------- */
+const PC="https://pubchem.ncbi.nlm.nih.gov/rest";
+const HEADS=[["appearance","Physical Description"],["mp","Melting Point"],["bp","Boiling Point"],["density","Density"],["solubility","Solubility"],["flash_point","Flash Point"],["ghs","GHS Classification"],["storage","Storage Conditions"]];
+const PROP_ROWS=[["title","영문명"],["formula","화학식"],["mw","분자량 (g/mol)"],["iupac","IUPAC 이름"],["appearance","외관"],["mp","녹는점"],["bp","끓는점"],["density","밀도"],["solubility","용해도"],["flash_point","인화점"],["signal","신호어"],["hazards","유해·위험 문구"],["storage","보관 조건"],["smiles","SMILES"]];
+const memo=new Map();
+function sub(f){const s=String(f);const span=document.createElement("span");for(const part of s.split(/(\d+)/)){if(/^\d+$/.test(part))span.append(el("sub",{text:part}));else span.append(part);}return span;}
+
+async function getJSON(url,ms=9000){
+  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),ms);
+  try{const r=await fetch(url,{signal:ctl.signal});if(r.status===404)return {__missing:true};if(!r.ok)return {__fail:r.status};return await r.json();}
+  catch(e){return {__fail:"network"};}finally{clearTimeout(t);}
+}
+function valTexts(v){if(!v)return [];if(v.StringWithMarkup)return v.StringWithMarkup.map(x=>String(x.String||"").trim()).filter(Boolean);if(v.Number)return [v.Number.join(", ")+(v.Unit?" "+v.Unit:"")];return [];}
+function collectInfo(node,out){if(!node||typeof node!=="object")return out;for(const i of node.Information||[])out.push({name:i.Name||"",texts:valTexts(i.Value)});for(const s of node.Section||[])collectInfo(s,out);return out;}
+function uniq(a){const seen=new Set();return a.filter(x=>{const k=x.toLowerCase().replace(/\s+/g," ");if(seen.has(k))return false;seen.add(k);return true;});}
+function parseHeading(key,json){
+  const infos=collectInfo(json&&json.Record,[]);
+  if(key==="ghs"){
+    const sig=infos.find(i=>/^signal/i.test(i.name));
+    const hs=infos.find(i=>/hazard statements/i.test(i.name));
+    const codes=new Set();const haz=[];
+    for(const s of (hs?hs.texts:[])){const c=(s.match(/^(H\d{3}[A-Za-z+H\d]*)/)||[])[1]||s;if(codes.has(c))continue;codes.add(c);haz.push(s.replace(/\s*\([\d.]+%\)/,"").replace(/\s*\[[^\]]*\]\s*$/,""));}
+    return {signal:sig&&sig.texts[0]||null,hazards:haz.length?haz.slice(0,10):null};
+  }
+  const texts=uniq(infos.flatMap(i=>i.texts)).map(s=>s.length>220?s.slice(0,217)+"…":s);
+  return {[key]:texts.length?texts.slice(0,3):null};
+}
+async function pubchemAll(term){
+  const c=await getJSON(`${PC}/pug/compound/name/${encodeURIComponent(term)}/cids/JSON`);
+  if(c.__fail)return {err:"network"};
+  const cid=c?.IdentifierList?.CID?.[0];if(!cid)return {err:"notfound"};
+  const out={cid};
+  const p=await getJSON(`${PC}/pug/compound/cid/${cid}/property/MolecularFormula,MolecularWeight,IUPACName,IsomericSMILES,SMILES,Title/JSON`);
+  const pp=p?.PropertyTable?.Properties?.[0];
+  if(pp){out.title=pp.Title;out.formula=pp.MolecularFormula;out.mw=pp.MolecularWeight;out.iupac=pp.IUPACName;out.smiles=pp.IsomericSMILES||pp.SMILES;}
+  // PubChem allows ~5 requests/s: fetch the property headings two at a time
+  for(let i=0;i<HEADS.length;i+=2){
+    const part=await Promise.all(HEADS.slice(i,i+2).map(([k,h])=>getJSON(`${PC}/pug_view/data/compound/${cid}/JSON?heading=${encodeURIComponent(h)}`).then(j=>(j.__fail||j.__missing)?{}:parseHeading(k,j))));
+    for(const o of part)Object.assign(out,o);
+  }
+  return out;
+}
+
+function propsBlock(g,auto,name){
+  const box=el("div",{cls:"props"});
+  const cas=g.cas;const term=cas||name||"";
+  const links=el("div",{cls:"links"});
+  if(term){
+    links.append(el("a",{href:"https://pubchem.ncbi.nlm.nih.gov/#query="+encodeURIComponent(term),target:"_blank",rel:"noopener",text:"PubChem"}));
+    if(cas)links.append(el("a",{href:"https://commonchemistry.cas.org/detail?cas_rn="+encodeURIComponent(cas),target:"_blank",rel:"noopener",text:"CAS Common Chemistry"}));
+    links.append(el("a",{href:"https://www.sigmaaldrich.com/KR/ko/search/"+encodeURIComponent(term)+"?focus=products&page=1&perpage=30&sort=relevance&term="+encodeURIComponent(term)+"&type=product",target:"_blank",rel:"noopener",text:"Sigma SDS"}));
+  }
+  const btn=el("button",{cls:"btn",type:"button",text:"화학식·물성 보기"});
+  const res=el("div");
+  box.append(el("div",{cls:"props-h"},term?btn:null,links),res);
+  if(!term)return box;
+  if(!cas)res.append(el("div",{cls:"foot",text:"CAS 번호가 없어 시약 이름으로 PubChem을 찾아요. 다른 물질이 나올 수 있어요."}));
+  const go=()=>{btn.hidden=true;loadProps(term,res);};
+  btn.addEventListener("click",go);
+  if((auto&&cas)||memo.has(term))setTimeout(go,0);
+  return box;
+}
+
+async function loadProps(term,res){
+  res.textContent="";res.append(el("div",{cls:"foot"},el("span",{cls:"spin"}),"PubChem에서 물성을 가져오는 중…"));
+  let v=memo.get(term)||await kvGet("pc:"+term);
+  if(!v){v=await pubchemAll(term);if(!v.err)kvSet("pc:"+term,v);}
+  res.textContent="";
+  if(v.err){
+    res.append(el("div",{cls:"err",text:v.err==="notfound"?"PubChem에 이 물질이 없어요. 위 링크에서 다른 이름으로 찾아보세요.":"PubChem에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요."}));
+    if(v.err==="network"){const b=el("button",{cls:"btn",type:"button",text:"다시 시도"});b.onclick=()=>loadProps(term,res);res.append(b);}
+    return;
+  }
+  memo.set(term,v);
+  const rows=[];
+  for(const [k,label] of PROP_ROWS){
+    const val=v[k];if(val==null||(Array.isArray(val)&&!val.length))continue;
+    const td=el("td");
+    if(k==="formula")td.append(sub(val));
+    else if(k==="mw"&&!isNaN(+val))td.append((+val).toFixed(2));
+    else if(Array.isArray(val)){if(val.length===1)td.append(val[0]);else td.append(el("ul",{cls:"vl"},val.map(x=>el("li",{text:x}))));}
+    else td.append(String(val));
+    if(k==="hazards"||k==="signal")td.className="haz";
+    if(k==="smiles")td.className="mono";
+    rows.push(el("tr",null,el("th",{text:label}),td));
+  }
+  res.append(el("div",{cls:"tw"},el("table",{cls:"ptbl"},el("tbody",null,rows))));
+  res.append(el("div",{cls:"foot"},"출처: ",el("a",{href:"https://pubchem.ncbi.nlm.nih.gov/compound/"+v.cid,target:"_blank",rel:"noopener",text:"PubChem CID "+v.cid}),". 실험값은 문헌마다 다를 수 있어요."));
+}
+
+/* ---------- file loading ---------- */
+$("#file").addEventListener("change",async e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const out=$("#out");out.textContent="";out.append(el("div",{cls:"foot"},el("span",{cls:"spin"}),`${f.name} 읽는 중…`));
+  try{
+    if(!window.XLSX)throw new Error("엑셀 읽기 도구를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침하세요.");
+    const buf=await f.arrayBuffer();
+    const wb=XLSX.read(buf,{type:"array"});
+    const sheets=[];
+    for(const sn of wb.SheetNames){
+      const ws=wb.Sheets[sn];let mr=-1,mc=-1;
+      for(const k in ws){if(k[0]==="!")continue;const c=ws[k];if(c==null||c.v==null||String(c.v).trim()==="")continue;const a=XLSX.utils.decode_cell(k);if(a.r>mr)mr=a.r;if(a.c>mc)mc=a.c;}
+      if(mr<0)continue;
+      const aoa=XLSX.utils.sheet_to_json(ws,{header:1,defval:"",raw:false,blankrows:false,range:{s:{r:0,c:0},e:{r:mr,c:mc}}});
+      const h=detectHeader(aoa);if(h<0)continue;
+      const hdrAll=aoa[h].map(x=>String(x??"").replace(/\s+/g," ").trim());
+      const keep=hdrAll.map((x,i)=>x?i:-1).filter(i=>i>=0);
+      const headers=keep.map(i=>hdrAll[i]);
+      const rows=aoa.slice(h+1).map(r=>keep.map(i=>String(r[i]??"").trim())).filter(r=>r.some(Boolean));
+      sheets.push({name:sn,headers,rows});
+    }
+    if(!sheets.length)throw new Error("시약명·CAS 같은 제목 행을 찾지 못했어요. 첫 몇 줄 안에 열 제목이 있는 파일인지 확인하세요.");
+    dataset={fileName:f.name,loadedAt:Date.now(),example:false,sheets};
+    await kvSet("dataset",dataset);
+    buildIndex();renderStatus();render();
+  }catch(err){out.textContent="";out.append(el("div",{cls:"err",text:"파일을 읽지 못했어요: "+(err.message||err)}));}
+  e.target.value="";
+});
+
+/* ---------- column mapping dialog ---------- */
+$("#mapBtn").addEventListener("click",()=>{
+  const all=[...new Set(dataset.sheets.flatMap(s=>s.headers).filter(Boolean))];
+  const auto=autoMap(dataset.sheets[0].headers);
+  const m=$("#map");m.textContent="";
+  for(const [f,label] of FIELDS){
+    const sel=el("select",{id:"map-"+f});
+    const autoH=auto[f]!=null?dataset.sheets[0].headers[auto[f]]:"없음";
+    sel.append(el("option",{value:"",text:`자동 (${autoH})`}));
+    all.forEach(h=>sel.append(el("option",{value:h,text:h})));
+    sel.append(el("option",{value:"__none",text:"사용 안 함"}));
+    sel.value=overrides[f]||"";
+    m.append(el("label",{for:"map-"+f,text:label}),sel);
+  }
+  $("#dlg").showModal();
+});
+$("#mapOk").addEventListener("click",()=>{for(const [f] of FIELDS){const v=$("#map-"+f).value;if(v)overrides[f]=v;else delete overrides[f];}kvSet("overrides",overrides);buildIndex();renderStatus();render();$("#dlg").close();});
+$("#mapReset").addEventListener("click",()=>{overrides={};kvSet("overrides",overrides);buildIndex();renderStatus();render();$("#dlg").close();});
+
+let t=null;
+$("#q").addEventListener("input",()=>{clearTimeout(t);t=setTimeout(render,150);});
+$("#q").addEventListener("keydown",e=>{if(e.key==="Enter"){clearTimeout(t);render();e.target.blur();}});
+
+(async()=>{
+  buildIndex();renderStatus();render();
+  const [d,o]=await Promise.all([kvGet("dataset"),kvGet("overrides")]);
+  if(o)overrides=o;
+  if(d&&d.sheets){dataset=d;}
+  buildIndex();renderStatus();render();
+})();
+})();
+</script>
+<script>
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
