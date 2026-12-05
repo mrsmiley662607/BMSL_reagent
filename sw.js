@@ -1,6 +1,6 @@
 // Keeps the app usable offline: the page and the Excel reader are cached.
 // Reagent data lives in each phone's IndexedDB; PubChem results are cached there too.
-const CACHE = "bmsl-v1";
+const CACHE = "bmsl-v2";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-180.png",
   "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"];
 self.addEventListener("install", e => {
