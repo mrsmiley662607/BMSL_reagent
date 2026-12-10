@@ -1,13 +1,13 @@
 {
-  "name": "압력-온도 노모그래프",
-  "short_name": "노모그래프",
+  "name": "Pressure–Temperature Nomograph",
+  "short_name": "Nomograph",
   "id": "./nomograph.html",
   "start_url": "./nomograph.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f3f5f6",
-  "theme_color": "#a8550b",
-  "lang": "ko",
+  "background_color": "#f6f4ef",
+  "theme_color": "#f6f4ef",
+  "lang": "en",
   "icons": [
     {"src": "nomo-192.png", "sizes": "192x192", "type": "image/png"},
     {"src": "nomo-512.png", "sizes": "512x512", "type": "image/png"},
