@@ -1,0 +1,138 @@
+
+Attaching package: 'dplyr'
+
+The following objects are masked from 'package:stats':
+
+    filter, lag
+
+The following objects are masked from 'package:base':
+
+    intersect, setdiff, setequal, union
+
+     CID MolecularFormula MolecularWeight XLogP           name carbon   group
+1    887             CH4O          32.042  -0.5       methanol      1 alcohol
+2    702            C2H6O          46.070  -0.1        ethanol      2 alcohol
+3   1031            C3H8O          60.100   0.3     1-propanol      3 alcohol
+4    263           C4H10O          74.120   0.9      1-butanol      4 alcohol
+5   6276           C5H12O          88.150   1.6     1-pentanol      5 alcohol
+6   8103           C6H14O         102.170   2.0      1-hexanol      6 alcohol
+7   8129           C7H16O         116.200   2.7     1-heptanol      7 alcohol
+8    957           C8H18O         130.230   3.0      1-octanol      8 alcohol
+9   8914           C9H20O         144.250   4.3      1-nonanol      9 alcohol
+10  8174          C10H22O         158.280   4.6      1-decanol     10 alcohol
+11   284            CH2O2          46.025  -0.2    formic acid      1    acid
+12   176           C2H4O2          60.050  -0.2    acetic acid      2    acid
+13  1032           C3H6O2          74.080   0.3 propanoic acid      3    acid
+14   264           C4H8O2          88.110   0.8  butanoic acid      4    acid
+15  7991          C5H10O2         102.130   1.4 pentanoic acid      5    acid
+16  8892          C6H12O2         116.160   1.9  hexanoic acid      6    acid
+17  8094          C7H14O2         130.180   2.5 heptanoic acid      7    acid
+18   379          C8H16O2         144.210   3.0  octanoic acid      8    acid
+19  8158          C9H18O2         158.240   3.5  nonanoic acid      9    acid
+20  2969         C10H20O2         172.260   4.1  decanoic acid     10    acid
+21  6329             CH5N          31.057  -0.7    methylamine      1   amine
+22  6341            C2H7N          45.080  -0.3     ethylamine      2   amine
+23  7852            C3H9N          59.110   0.5    propylamine      3   amine
+24  8007           C4H11N          73.140   1.0     butylamine      4   amine
+25  8060           C5H13N          87.160   1.5    pentylamine      5   amine
+26  8102           C6H15N         101.190   2.1     hexylamine      6   amine
+27  8127           C7H17N         115.220   2.6    heptylamine      7   amine
+28  8143           C8H19N         129.240   3.1     octylamine      8   amine
+29 16215           C9H21N         143.270   3.7     nonylamine      9   amine
+30  8916          C10H23N         157.300   4.2     decylamine     10   amine
+   group_factor
+1       alcohol
+2       alcohol
+3       alcohol
+4       alcohol
+5       alcohol
+6       alcohol
+7       alcohol
+8       alcohol
+9       alcohol
+10      alcohol
+11         acid
+12         acid
+13         acid
+14         acid
+15         acid
+16         acid
+17         acid
+18         acid
+19         acid
+20         acid
+21        amine
+22        amine
+23        amine
+24        amine
+25        amine
+26        amine
+27        amine
+28        amine
+29        amine
+30        amine
+'data.frame':	30 obs. of  8 variables:
+ $ CID             : int  887 702 1031 263 6276 8103 8129 957 8914 8174 ...
+ $ MolecularFormula: chr  "CH4O" "C2H6O" "C3H8O" "C4H10O" ...
+ $ MolecularWeight : num  32 46.1 60.1 74.1 88.2 ...
+ $ XLogP           : num  -0.5 -0.1 0.3 0.9 1.6 2 2.7 3 4.3 4.6 ...
+ $ name            : chr  "methanol" "ethanol" "1-propanol" "1-butanol" ...
+ $ carbon          : int  1 2 3 4 5 6 7 8 9 10 ...
+ $ group           : chr  "alcohol" "alcohol" "alcohol" "alcohol" ...
+ $ group_factor    : Factor w/ 3 levels "acid","alcohol",..: 2 2 2 2 2 2 2 2 2 2 ...
+      CID          MolecularFormula   MolecularWeight      XLogP       
+ Min.   :  176.0   Length:30          Min.   : 31.06   Min.   :-0.700  
+ 1st Qu.:  975.5   Class :character   1st Qu.: 63.36   1st Qu.: 0.350  
+ Median : 7921.5   Mode  :character   Median :101.66   Median : 1.750  
+ Mean   : 5592.2                      Mean   : 99.49   Mean   : 1.787  
+ 3rd Qu.: 8128.5                      3rd Qu.:130.22   3rd Qu.: 3.000  
+ Max.   :16215.0                      Max.   :172.26   Max.   : 4.600  
+     name               carbon        group            group_factor
+ Length:30          Min.   : 1.0   Length:30          acid   :10   
+ Class :character   1st Qu.: 3.0   Class :character   alcohol:10   
+ Mode  :character   Median : 5.5   Mode  :character   amine  :10   
+                    Mean   : 5.5                                   
+                    3rd Qu.: 8.0                                   
+                    Max.   :10.0                                   
+
+Call:
+lm(formula = XLogP ~ carbon, data = result)
+
+Residuals:
+     Min       1Q   Median       3Q      Max 
+-0.19717 -0.12202 -0.04717  0.03833  0.60283 
+
+Coefficients:
+            Estimate Std. Error t value Pr(>|t|)    
+(Intercept) -1.21556    0.07561  -16.08 1.14e-15 ***
+carbon       0.54586    0.01219   44.79  < 2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 0.1917 on 28 degrees of freedom
+Multiple R-squared:  0.9862,	Adjusted R-squared:  0.9857 
+F-statistic:  2006 on 1 and 28 DF,  p-value: < 2.2e-16
+
+
+Call:
+lm(formula = XLogP ~ carbon + group_factor, data = result)
+
+Residuals:
+     Min       1Q   Median       3Q      Max 
+-0.24465 -0.08086 -0.02758  0.01742  0.54636 
+
+Coefficients:
+                    Estimate Std. Error t value Pr(>|t|)    
+(Intercept)         -1.29222    0.08675 -14.896 3.03e-14 ***
+carbon               0.54586    0.01170  46.665  < 2e-16 ***
+group_factoralcohol  0.17000    0.08230   2.066    0.049 *  
+group_factoramine    0.06000    0.08230   0.729    0.472    
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 0.184 on 26 degrees of freedom
+Multiple R-squared:  0.9882,	Adjusted R-squared:  0.9869 
+F-statistic: 727.3 on 3 and 26 DF,  p-value: < 2.2e-16
+
+null device 
+          1 
